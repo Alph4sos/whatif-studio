@@ -1,0 +1,93 @@
+name: Render Episode 2 (4-Way Parallel Cloud + Auto-Stitch)
+
+on:
+  workflow_dispatch:
+    inputs:
+      crf:
+        description: "H.264 quality (18 = crisp YouTube HD, 20 = faster/smaller)"
+        required: false
+        default: "18"
+
+jobs:
+  render-acts:
+    name: Render ${{ matrix.act }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        act:
+          - Ep2Act1
+          - Ep2Act2A
+          - Ep2Act2B
+          - Ep2Act3And4
+    steps:
+      - name: Checkout whatif-studio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Render ${{ matrix.act }} (1280x720 @ 30fps, Caption-Free)
+        run: |
+          START=$(date +%s)
+          npx remotion render src/index.ts "${{ matrix.act }}" "${{ matrix.act }}.mp4" \
+            --gl=swangle \
+            --concurrency=4 \
+            --crf=${{ inputs.crf || '18' }} \
+            --muted \
+            --timeout=180000
+          END=$(date +%s)
+          echo "Rendered ${{ matrix.act }} in $((END - START)) seconds!"
+
+      - name: Upload ${{ matrix.act }} MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.act }}-mp4
+          path: ${{ matrix.act }}.mp4
+          retention-days: 7
+
+  stitch-master:
+    name: Stitch Final 8:00 Master MP4
+    needs: render-acts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audio master
+        uses: actions/checkout@v4
+
+      - name: Download all 4 rendered Acts
+        uses: actions/download-artifact@v4
+        with:
+          path: rendered-acts
+
+      - name: Stitch 4 Acts + Uncut 48kHz Master Audio (FFmpeg)
+        run: |
+          cat << 'EOF' > concat.txt
+          file 'rendered-acts/Ep2Act1-mp4/Ep2Act1.mp4'
+          file 'rendered-acts/Ep2Act2A-mp4/Ep2Act2A.mp4'
+          file 'rendered-acts/Ep2Act2B-mp4/Ep2Act2B.mp4'
+          file 'rendered-acts/Ep2Act3And4-mp4/Ep2Act3And4.mp4'
+          EOF
+
+          ffmpeg -y -f concat -safe 0 -i concat.txt \
+            -i public/ep2-no-internet-mix.wav \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 192k \
+            -movflags +faststart -shortest \
+            ep2-no-internet-master-16x9.mp4
+
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,r_frame_rate \
+            -of default=noprint_wrappers=1 ep2-no-internet-master-16x9.mp4
+
+      - name: Upload Final 8:00 YouTube Master MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep2-no-internet-master-16x9
+          path: ep2-no-internet-master-16x9.mp4
+          retention-days: 14

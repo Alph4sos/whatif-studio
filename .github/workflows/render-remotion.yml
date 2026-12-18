@@ -1,0 +1,47 @@
+name: Render WhatIf Studio Video (Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Remotion Composition ID (e.g. Ep1Cinema20s, Ep1Cinema20to40s, Ep1Cinema40to75s)"
+        required: true
+        default: "Ep1Cinema20s"
+      concurrency:
+        description: "Parallel render workers"
+        required: false
+        default: "4"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: whatif-studio
+        run: npm install --no-audit --no-fund
+
+      - name: Render Remotion Composition
+        working-directory: whatif-studio
+        run: |
+          START=$(date +%s)
+          npx remotion render src/index.ts "${{ inputs.composition }}" "out-${{ inputs.composition }}.mp4" \
+            --gl=swangle \
+            --concurrency=${{ inputs.concurrency }} \
+            --timeout=180000
+          END=$(date +%s)
+          echo "Rendered ${{ inputs.composition }} in $((END - START)) seconds!"
+
+      - name: Upload Rendered MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.composition }}-mp4
+          path: whatif-studio/out-${{ inputs.composition }}.mp4
+          retention-days: 7

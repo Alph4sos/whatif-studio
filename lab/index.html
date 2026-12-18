@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexalph Studio — Stage 2 Hero Character Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top Studio Stage Navigation -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">NEXALPH STUDIO</span>
+          <span class="brand-badge" id="stage-badge">STAGE 4 • SETS & VFX LAB</span>
+        </div>
+
+        <nav class="stage-tabs" id="stage-tabs" aria-label="Production Sets">
+          <button class="tab active" data-tab="hero">Hero</button>
+          <button class="tab" data-tab="setA">Set A: Apt</button>
+          <button class="tab" data-tab="setB">Set B: Street</button>
+          <button class="tab" data-tab="setC">Set C: Bus</button>
+          <button class="tab" data-tab="setD">Set D: Roof</button>
+          <button class="tab" data-tab="setE">Set E: Office/Lib</button>
+          <button class="tab" data-tab="setF">Set F: Shop</button>
+          <button class="tab" data-tab="setG">Set G: Living Rm</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="btn-letterbox" class="pill-btn active" title="Toggle 16:9 Cinema Letterbox Bars">
+            16:9 Cinema Bars
+          </button>
+          <button id="btn-ui-toggle" class="pill-btn" title="Hide / Show Control Panel (H)">
+            Hide Panel
+          </button>
+        </div>
+      </header>
+
+      <!-- Full 3D Viewport -->
+      <main class="viewport-wrap">
+        <canvas id="studio-canvas"></canvas>
+
+        <!-- Optional 16:9 Cinema Letterbox Overlay -->
+        <div id="letterbox-top" class="letterbox-bar top"></div>
+        <div id="letterbox-bottom" class="letterbox-bar bottom"></div>
+
+        <!-- Subtle bottom-left HUD hint -->
+        <div class="viewport-hint">
+          <span><strong>Left Drag</strong> Orbit 360°</span>
+          <span>•</span>
+          <span><strong>Scroll</strong> Zoom</span>
+          <span>•</span>
+          <span><strong>Right Drag</strong> Pan</span>
+          <span>•</span>
+          <span id="cam-readout">Camera: 3/4 Hero</span>
+        </div>
+
+        <!-- Right Floating Inspector Panel -->
+        <aside id="inspector" class="inspector">
+          <section class="panel-group">
+            <h3>One-Camera Shots (Smooth Glide)</h3>
+            <div class="btn-grid cols-2" id="camera-buttons">
+              <button class="chip active" data-cam="hero34">3/4 Hero</button>
+              <button class="chip" data-cam="closeup">Close-Up (DoF)</button>
+              <button class="chip" data-cam="backhood">Back Hood Check</button>
+              <button class="chip" data-cam="fullbody">Full Body Wide</button>
+              <button class="chip" data-cam="lowhero">Low-Angle Hero</button>
+              <button class="chip" data-cam="zipper">Zipper & Pocket</button>
+            </div>
+            <label class="toggle-row">
+              <span>Auto One-Camera Cinema Sweep</span>
+              <input type="checkbox" id="chk-autosweep" />
+            </label>
+          </section>
+
+          <section class="panel-group">
+            <h3>Facial Expression (10 Modes)</h3>
+            <div class="btn-grid cols-2" id="expression-buttons">
+              <button class="chip active" data-expr="smug">Smug (Logo)</button>
+              <button class="chip" data-expr="neutral">Neutral</button>
+              <button class="chip" data-expr="happy">Happy</button>
+              <button class="chip" data-expr="thinking">Thinking</button>
+              <button class="chip" data-expr="shocked">Shocked</button>
+              <button class="chip" data-expr="panicked">Panicked</button>
+              <button class="chip" data-expr="worried">Worried</button>
+              <button class="chip" data-expr="exhausted">Exhausted</button>
+              <button class="chip" data-expr="relieved">Relieved</button>
+              <button class="chip" data-expr="glare">Glare</button>
+            </div>
+            <label class="toggle-row">
+              <span>Live Speaking Lip-Sync Test</span>
+              <input type="checkbox" id="chk-talk" />
+            </label>
+          </section>
+
+          <section class="panel-group">
+            <h3>Character Pose & Props</h3>
+            <div class="btn-grid cols-2" id="pose-buttons">
+              <button class="chip active" data-pose="idle">Idle Breathing</button>
+              <button class="chip" data-pose="phone_glow">Phone (No Signal)</button>
+              <button class="chip" data-pose="walk">Walk Cycle</button>
+              <button class="chip" data-pose="shrug">Confused Shrug</button>
+              <button class="chip" data-pose="cash_envelope">$50 Cash Envelope</button>
+              <button class="chip" data-pose="waving_taxi">Waving for Taxi</button>
+              <button class="chip" data-pose="reading_book">Peaceful Book</button>
+              <button class="chip" data-pose="panic_burst">50K Notifs Panic!</button>
+            </div>
+          </section>
+
+          <section class="panel-group">
+            <h3>Cinematic Lighting Mood</h3>
+            <div class="btn-grid cols-1" id="mood-buttons">
+              <button class="chip active" data-mood="plum">Nexalph Plum Studio (Bokeh Lights)</button>
+              <button class="chip" data-mood="dark_phone">Dark Bedroom (Cyan Phone Glow)</button>
+              <button class="chip" data-mood="daylight">Crisp Morning Daylight</button>
+              <button class="chip" data-mood="sunset">Golden Hour Sunset (Year 1)</button>
+              <button class="chip" data-mood="rooftop">Starry Rooftop Night</button>
+            </div>
+          </section>
+
+          <section class="panel-group">
+            <h3>Stage 4 VFX & 3D Thought Bubbles (8 Modes)</h3>
+            <div class="btn-grid cols-2" id="vfx-buttons">
+              <button class="chip active" data-vfx="gold_question">Gold "?" (Logo)</button>
+              <button class="chip" data-vfx="wifi_shatter">Wi-Fi Shatter + Ring</button>
+              <button class="chip" data-vfx="cash_thought">$50 Thought Cloud</button>
+              <button class="chip" data-vfx="youtube_x">YouTube ✗ Shatter</button>
+              <button class="chip" data-vfx="reviews_vanish">4.8★ Reviews: 0</button>
+              <button class="chip" data-vfx="gps_lost">GPS Lost + Arrows</button>
+              <button class="chip" data-vfx="debate_2008">2008?! Debate</button>
+              <button class="chip" data-vfx="notif_storm">50K Notif Burst!</button>
+              <button class="chip" data-vfx="none">None (Clean)</button>
+            </div>
+          </section>
+
+          <section class="panel-group">
+            <h3>Mascot Polish & Lock Settings</h3>
+
+            <div class="control-row">
+              <span>Royal-Blue Hoodie</span>
+              <div class="swatches" id="hoodie-swatches">
+                <button class="swatch active" data-color="#2b70e4" style="background:#2b70e4" title="Nexalph Royal Blue"></button>
+                <button class="swatch" data-color="#1e56c5" style="background:#1e56c5" title="Deep Cobalt"></button>
+                <button class="swatch" data-color="#3a86ff" style="background:#3a86ff" title="Vibrant Electric Blue"></button>
+                <button class="swatch" data-color="#2952a3" style="background:#2952a3" title="Navy Indigo"></button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <span>Freestyle Outline</span>
+              <select id="sel-outline">
+                <option value="0">Off (Pure Blender Clay)</option>
+                <option value="0.95" selected>Subtle Freestyle (Recommended)</option>
+                <option value="1.65">Bold 2.5D Ink</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <span>Eye Style</span>
+              <select id="sel-eyes">
+                <option value="sclera" selected>Nexalph Sclera (Expressive)</option>
+                <option value="ink">Reference6 Ink Dots</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <span>Neck Style</span>
+              <select id="sel-neck">
+                <option value="charcoal" selected>Charcoal Graphite (Logo)</option>
+                <option value="porcelain">Porcelain White (Ref6)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <span>Pants / Legs</span>
+              <select id="sel-legs">
+                <option value="joggers" selected>Charcoal Joggers</option>
+                <option value="classic_white">Classic White Stick</option>
+              </select>
+            </div>
+
+            <label class="toggle-row">
+              <span>Phone Tucked in Pocket</span>
+              <input type="checkbox" id="chk-pocketphone" checked />
+            </label>
+
+            <label class="toggle-row">
+              <span>Cinema Depth-of-Field Bokeh</span>
+              <input type="checkbox" id="chk-dof" checked />
+            </label>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+    <script>
+      // Auto-refresh browser whenever we tweak Hero Lab code (disabled in ?qa=1 snapshot mode)
+      if (!new URLSearchParams(window.location.search).get("qa")) {
+        const es = new EventSource("/events");
+        es.onmessage = (ev) => {
+          if (ev.data === "reload") window.location.reload();
+        };
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "whatif-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable 3D/2.5D What-If storytelling animation engine (Three.js + Remotion + Cinematic DoF).",
+  "scripts": {
+    "dev": "node scripts/studio-dev.mjs",
+    "remotion": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.545",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3"
+  }
+}

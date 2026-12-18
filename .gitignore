@@ -1,0 +1,16 @@
+node_modules/
+out/
+cloud/
+lab/app.js
+lab/app.js.map
+projects/*/*.mp4
+projects/*/narration.wav
+projects/*/audio.mp3
+projects/*/cinema-qa/
+projects/*/hero-lab-previews/
+projects/*/set-previews/
+public/ep1-billionaire-mix.wav
+public/whatif-audio.wav
+public/ep2-no-internet-voice.mp3
+.DS_Store
+Thumbs.db
